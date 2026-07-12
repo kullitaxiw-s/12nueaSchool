@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>โรงเรียนบ้านนิคมสายโท 12 เหนือ</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#F4E7D3;--orange:#E3651D;--olive:#3C412C;--golden:#F6B73C;--olive2:#5A6040;}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Sarabun',sans-serif;background:#fff;color:var(--olive);overflow-x:hidden;}
+h1,h2,h3,h4{font-family:'Kanit',sans-serif;}
+
+/* LOADER */
+#loader{position:fixed;inset:0;background:var(--olive);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;transition:opacity .6s,visibility .6s;}
+#loader.hide{opacity:0;visibility:hidden;pointer-events:none;}
+.loader-emoji{font-size:80px;animation:lFloat 2s ease-in-out infinite;}
+@keyframes lFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-14px);}}
+.loader-name{font-family:'Kanit',sans-serif;font-weight:700;font-size:clamp(18px,4vw,26px);color:#fff;text-align:center;line-height:1.5;}
+.loader-bar-wrap{width:220px;height:5px;background:rgba(255,255,255,.15);border-radius:3px;overflow:hidden;}
+.loader-bar-fill{height:100%;background:linear-gradient(90deg,var(--orange),var(--golden));border-radius:3px;animation:lBar 1.8s ease forwards;}
+@keyframes lBar{0%{width:0;}100%{width:100%;}}
+
+/* SEARCH OVERLAY */
+#searchBox{position:fixed;inset:0;background:rgba(60,65,44,.96);z-index:8000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;}
+#searchBox.open{display:flex;}
+#searchBox input{width:min(600px,90vw);padding:16px 22px;border-radius:14px;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff;font-family:'Kanit',sans-serif;font-size:18px;outline:none;}
+#searchBox input:focus{border-color:var(--orange);}
+#searchBox input::placeholder{color:rgba(255,255,255,.35);}
+.search-hint{color:rgba(255,255,255,.45);font-family:'Sarabun',sans-serif;font-size:13px;}
+#searchResults{width:min(600px,90vw);display:flex;flex-direction:column;gap:6px;}
+.sr-item{padding:12px 16px;background:rgba(255,255,255,.08);border-radius:10px;cursor:pointer;transition:.2s;}
+.sr-item:hover{background:rgba(255,255,255,.16);}
+.sr-cat{font-size:11px;color:var(--golden);font-family:'Kanit',sans-serif;}
+.sr-title{font-size:15px;color:#fff;font-family:'Sarabun',sans-serif;}
+.btn-x{position:absolute;top:20px;right:24px;background:none;border:none;color:rgba(255,255,255,.6);font-size:28px;cursor:pointer;}
+.btn-x:hover{color:#fff;}
+
+/* EDIT PANEL */
+#editPanel{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:7000;display:none;align-items:center;justify-content:center;padding:20px;overflow-y:auto;}
+#editPanel.open{display:flex;}
+.ep-box{background:#fff;border-radius:20px;width:100%;max-width:640px;margin:auto;overflow:hidden;}
+.ep-head{background:var(--olive);padding:18px 24px;display:flex;align-items:center;justify-content:space-between;}
+.ep-head h3{font-family:'Kanit',sans-serif;color:#fff;font-size:17px;}
+.ep-body{padding:24px;display:flex;flex-direction:column;gap:12px;max-height:72vh;overflow-y:auto;}
+.ep-field{display:flex;flex-direction:column;gap:4px;}
+.ep-field label{font-family:'Kanit',sans-serif;font-size:12px;color:#888;text-transform:uppercase;letter-spacing:1px;}
+.ep-field input,.ep-field textarea,.ep-field select{padding:10px 14px;border:2px solid #e8e0d4;border-radius:10px;font-family:'Sarabun',sans-serif;font-size:14px;outline:none;transition:.2s;width:100%;}
+.ep-field input:focus,.ep-field textarea:focus,.ep-field select:focus{border-color:var(--orange);}
+.ep-field textarea{resize:vertical;min-height:80px;}
+.ep-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.ep-foot{display:flex;gap:10px;justify-content:flex-end;padding:16px 24px;border-top:1px solid #f0e8de;}
+.btn-cancel{padding:10px 20px;border-radius:10px;border:2px solid #e0d4c3;background:#fff;font-family:'Kanit',sans-serif;font-size:14px;cursor:pointer;}
+.btn-save{padding:10px 24px;border-radius:10px;background:var(--orange);color:#fff;border:none;font-family:'Kanit',sans-serif;font-size:14px;cursor:pointer;}
+.btn-save:hover{opacity:.9;}
+
+/* STAFF MODAL */
+#staffModal{position:fixed;inset:0;background:rgba(60,65,44,.88);z-index:7500;display:none;align-items:flex-start;justify-content:center;padding:20px;overflow-y:auto;}
+#staffModal.open{display:flex;}
+.sm-box{background:#fff;border-radius:20px;width:100%;max-width:1000px;margin:auto;overflow:hidden;}
+.sm-head{background:var(--olive);padding:20px 28px;display:flex;align-items:center;justify-content:space-between;}
+.sm-head h2{font-family:'Kanit',sans-serif;color:#fff;font-size:18px;}
+.sm-body{padding:24px 28px;}
+.sm-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;}
+.sm-tab{padding:7px 16px;border-radius:10px;border:2px solid #ddd;font-family:'Kanit',sans-serif;font-size:13px;cursor:pointer;transition:.2s;background:#fff;color:var(--olive);}
+.sm-tab.on,.sm-tab:hover{background:var(--orange);border-color:var(--orange);color:#fff;}
+.staff-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-bottom:16px;}
+.staff-card{background:var(--cream);border-radius:16px;padding:18px 12px;text-align:center;position:relative;transition:.2s;}
+.staff-card:hover{box-shadow:0 6px 20px rgba(0,0,0,.1);}
+
+/* รูปภาพครู — คลิกเพื่ออัปโหลด */
+.staff-photo-wrap{position:relative;width:76px;height:76px;margin:0 auto 10px;cursor:pointer;}
+.staff-photo{width:76px;height:76px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,var(--orange),var(--golden));display:flex;align-items:center;justify-content:center;font-size:32px;}
+.staff-photo img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
+.staff-photo-overlay{position:absolute;inset:0;border-radius:50%;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;opacity:0;transition:.2s;color:#fff;font-size:18px;}
+.staff-photo-wrap:hover .staff-photo-overlay{opacity:1;}
+.staff-photo-input{display:none;}
+
+.staff-name{font-family:'Kanit',sans-serif;font-weight:600;font-size:13px;color:var(--olive);line-height:1.4;margin-bottom:2px;user-select:text;cursor:text;}
+.staff-pos{font-family:'Sarabun',sans-serif;font-size:12px;color:var(--orange);user-select:text;cursor:text;}
+.staff-cls{font-family:'Sarabun',sans-serif;font-size:11px;color:#aaa;user-select:text;}
+/* ข้อมูลส่วนตัว — ซ่อน/แสดง */
+.staff-private{margin-top:8px;padding:8px;background:rgba(227,101,29,.08);border-radius:8px;display:none;}
+.staff-private.show{display:block;}
+.staff-private p{font-family:'Sarabun',sans-serif;font-size:11px;color:#666;line-height:1.7;user-select:text;cursor:text;}
+.staff-private p strong{color:var(--olive);}
+.staff-btns{display:flex;gap:4px;justify-content:center;margin-top:8px;flex-wrap:wrap;}
+.sm-add-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px;}
+.sm-toggle-priv{display:flex;align-items:center;gap:8px;font-family:'Sarabun',sans-serif;font-size:13px;color:#666;cursor:pointer;}
+.sm-toggle-priv input{accent-color:var(--orange);width:16px;height:16px;}
+
+/* NAVBAR */
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;transition:all .3s;}
+nav.sc{background:#fff;box-shadow:0 2px 20px rgba(0,0,0,.1);}
+.ni{max-width:1200px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;}
+.nl{display:flex;align-items:center;gap:10px;text-decoration:none;}
+.nl img{width:44px;height:44px;object-fit:contain;border-radius:50%;}
+.nl-t{font-family:'Kanit',sans-serif;font-weight:600;font-size:13px;color:rgba(255,255,255,.95);line-height:1.3;}
+nav.sc .nl-t{color:var(--olive);}
+.nm{display:flex;gap:2px;list-style:none;}
+.nm a{padding:7px 12px;border-radius:8px;text-decoration:none;font-family:'Kanit',sans-serif;font-size:14px;color:rgba(255,255,255,.9);transition:.2s;}
+.nm a:hover{background:var(--orange);color:#fff;}
+nav.sc .nm a{color:var(--olive);}
+nav.sc .nm a:hover{background:var(--orange);color:#fff;}
+.na{display:flex;gap:8px;align-items:center;}
+.ic-btn{background:none;border:2px solid rgba(255,255,255,.45);border-radius:8px;padding:6px 11px;cursor:pointer;color:#fff;font-size:15px;transition:.2s;}
+.ic-btn:hover{background:var(--orange);border-color:var(--orange);}
+nav.sc .ic-btn{border-color:var(--orange);color:var(--orange);}
+nav.sc .ic-btn:hover{background:var(--orange);color:#fff;}
+.hb{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;padding:4px;}
+.hb span{display:block;width:24px;height:2px;background:#fff;border-radius:2px;}
+nav.sc .hb span{background:var(--olive);}
+.mob-menu{display:none;position:fixed;inset:0;background:var(--olive);z-index:999;padding:72px 24px 24px;flex-direction:column;gap:8px;overflow-y:auto;}
+.mob-menu.on{display:flex;}
+.mob-menu a{color:#fff;text-decoration:none;font-family:'Kanit',sans-serif;font-size:19px;padding:12px;border-radius:10px;transition:.2s;}
+.mob-menu a:hover{background:rgba(255,255,255,.1);}
+.mob-x{position:absolute;top:18px;right:22px;background:none;border:none;color:#fff;font-size:26px;cursor:pointer;}
+
+/* HERO */
+.hero{min-height:100vh;background:linear-gradient(135deg,var(--olive) 0%,#4a5235 45%,#2e3322 100%);position:relative;overflow:hidden;display:flex;align-items:center;}
+.hbg{position:absolute;border-radius:50%;opacity:.07;}
+.hbg.b1{width:600px;height:600px;background:var(--golden);top:-120px;right:-120px;animation:bgf 8s ease-in-out infinite;}
+.hbg.b2{width:380px;height:380px;background:var(--orange);bottom:-80px;left:-80px;animation:bgf2 10s ease-in-out infinite;}
+.hbg.b3{width:180px;height:180px;background:var(--cream);top:42%;left:28%;animation:bgf3 6s ease-in-out infinite;}
+@keyframes bgf{0%,100%{transform:translateY(0) rotate(0);}50%{transform:translateY(-28px) rotate(10deg);}}
+@keyframes bgf2{0%,100%{transform:translateY(0);}50%{transform:translateY(-18px) rotate(-7deg);}}
+@keyframes bgf3{0%,100%{transform:translateY(0);}50%{transform:translateY(-12px);}}
+.hc{max-width:1200px;margin:0 auto;padding:100px 24px 60px;display:flex;align-items:center;gap:56px;position:relative;z-index:1;width:100%;}
+.hl{flex:1;}
+.h-badge{display:inline-flex;align-items:center;background:rgba(246,183,60,.15);border:1px solid rgba(246,183,60,.3);border-radius:100px;padding:5px 15px;margin-bottom:22px;}
+.h-badge span{color:var(--golden);font-family:'Kanit',sans-serif;font-size:13px;}
+.h-title{font-family:'Kanit',sans-serif;font-weight:700;font-size:clamp(22px,3.2vw,46px);color:#fff;line-height:1.25;margin-bottom:8px;white-space:nowrap;}
+@media(max-width:900px){.h-title{white-space:normal;font-size:clamp(20px,5vw,36px);}}
+.h-sub{font-family:'Kanit',sans-serif;font-weight:300;font-size:clamp(13px,1.6vw,17px);color:rgba(255,255,255,.6);margin-bottom:10px;}
+.h-motto{font-family:'Sarabun',sans-serif;font-size:15px;color:var(--golden);margin-bottom:30px;font-style:italic;}
+.h-btns{display:flex;flex-wrap:wrap;gap:11px;}
+.btn-p{background:var(--orange);color:#fff;padding:13px 24px;border-radius:12px;text-decoration:none;font-family:'Kanit',sans-serif;font-weight:500;font-size:14px;transition:.3s;display:inline-flex;align-items:center;gap:7px;border:none;cursor:pointer;}
+.btn-p:hover{background:#f07d3a;transform:translateY(-2px);box-shadow:0 8px 22px rgba(227,101,29,.4);}
+.btn-s{background:rgba(255,255,255,.1);color:#fff;padding:13px 24px;border-radius:12px;text-decoration:none;font-family:'Kanit',sans-serif;font-weight:500;font-size:14px;transition:.3s;border:2px solid rgba(255,255,255,.3);display:inline-flex;align-items:center;gap:7px;}
+.btn-s:hover{background:rgba(255,255,255,.18);transform:translateY(-2px);}
+
+/* HERO IMAGE — คลิกเพิ่มรูปได้ */
+.hr{flex:0 0 260px;display:flex;justify-content:center;}
+.hero-img-wrap{width:230px;height:230px;border-radius:50%;background:rgba(255,255,255,.15);border:3px dashed rgba(255,255,255,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:.3s;position:relative;overflow:hidden;animation:bgf3 5s ease-in-out infinite;}
+.hero-img-wrap:hover{border-color:var(--golden);background:rgba(255,255,255,.2);}
+.hero-img-wrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;display:none;}
+.hero-img-wrap img.has-img{display:block;}
+.hero-img-placeholder{display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;}
+.hero-img-placeholder span{font-size:44px;}
+.hero-img-placeholder p{font-family:'Kanit',sans-serif;font-size:13px;color:rgba(255,255,255,.7);text-align:center;line-height:1.4;}
+.hero-img-input{display:none;}
+.hero-img-edit{position:absolute;bottom:12px;right:12px;width:32px;height:32px;background:var(--orange);border:none;border-radius:50%;color:#fff;font-size:14px;cursor:pointer;display:none;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.3);}
+.hero-img-wrap:hover .hero-img-edit{display:flex;}
+
+/* SECTIONS */
+section{padding:68px 0;}
+.con{max-width:1200px;margin:0 auto;padding:0 24px;}
+.s-label{font-family:'Kanit',sans-serif;font-size:12px;font-weight:500;color:var(--orange);text-transform:uppercase;letter-spacing:2px;margin-bottom:6px;display:block;}
+.s-title{font-family:'Kanit',sans-serif;font-size:clamp(22px,3vw,34px);font-weight:700;color:var(--olive);margin-bottom:10px;}
+.s-sub{font-family:'Sarabun',sans-serif;font-size:15px;color:#777;max-width:520px;}
+.s-head{margin-bottom:40px;}
+.s-head.c{text-align:center;}
+.s-head.c .s-sub{margin:0 auto;}
+.sec-edit-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 13px;background:#f9f5f0;border:1px solid #e0d4c3;border-radius:8px;font-family:'Kanit',sans-serif;font-size:12px;color:var(--orange);cursor:pointer;transition:.2s;margin-left:10px;vertical-align:middle;}
+.sec-edit-btn:hover{background:var(--orange);color:#fff;}
+
+/* QUICK MENU */
+.qm{background:var(--cream);padding:60px 0;}
+.mg{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-width:700px;margin:0 auto;}
+.mc{background:#fff;border-radius:20px;padding:34px 18px;text-align:center;text-decoration:none;transition:.3s;border:2px solid transparent;cursor:pointer;display:block;}
+.mc:hover{transform:translateY(-7px);border-color:var(--orange);box-shadow:0 14px 36px rgba(227,101,29,.14);}
+.mc .mi{font-size:38px;margin-bottom:14px;display:block;}
+.mc h3{font-family:'Kanit',sans-serif;font-weight:600;font-size:14px;color:var(--olive);line-height:1.4;}
+
+/* ABOUT */
+.ag{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.ac{background:var(--cream);border-radius:18px;padding:26px;position:relative;overflow:hidden;transition:.3s;}
+.ac::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;}
+.ac:nth-child(1)::before,.ac:nth-child(4)::before{background:var(--orange);}
+.ac:nth-child(2)::before,.ac:nth-child(5)::before{background:var(--golden);}
+.ac:nth-child(3)::before,.ac:nth-child(6)::before{background:var(--olive2);}
+.ac:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(0,0,0,.07);}
+.ac-icon{font-size:26px;margin-bottom:10px;display:block;}
+.ac h3{font-family:'Kanit',sans-serif;font-weight:600;font-size:15px;color:var(--olive);margin-bottom:7px;}
+.ac p{font-family:'Sarabun',sans-serif;font-size:13px;color:#666;line-height:1.7;}
+
+/* STATS */
+.stats{background:var(--olive);padding:60px 0;}
+.sg{display:grid;grid-template-columns:repeat(2,1fr);gap:28px;max-width:440px;margin:0 auto;}
+.si{text-align:center;color:#fff;}
+.sn{font-family:'Kanit',sans-serif;font-weight:700;font-size:clamp(52px,7vw,78px);color:var(--golden);display:block;line-height:1;}
+.si-icon{font-size:30px;margin-bottom:8px;display:block;}
+.sl{font-family:'Sarabun',sans-serif;font-size:14px;color:rgba(255,255,255,.7);margin-top:5px;display:block;}
+
+/* DIRECTOR */
+.dir-sec{background:var(--cream);}
+.dir-card{background:#fff;border-radius:22px;padding:40px;display:flex;gap:40px;align-items:center;box-shadow:0 8px 28px rgba(0,0,0,.06);}
+.dir-photo{width:150px;height:150px;border-radius:18px;background:linear-gradient(135deg,var(--orange),var(--golden));flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:60px;overflow:hidden;}
+.dir-photo img{width:100%;height:100%;object-fit:cover;}
+.dir-q{font-family:'Sarabun',sans-serif;font-size:15px;color:#555;line-height:1.9;font-style:italic;margin-bottom:16px;}
+.dir-name{font-family:'Kanit',sans-serif;font-weight:600;font-size:17px;color:var(--olive);}
+.dir-pos{font-family:'Sarabun',sans-serif;font-size:13px;color:var(--orange);margin-top:3px;}
+
+/* NEWS */
+.news-sec{background:#fff;}
+.n-bar{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:10px;}
+.ng{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.ncard{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.07);transition:.3s;}
+.ncard:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(0,0,0,.11);}
+.ni2{height:170px;display:flex;align-items:center;justify-content:center;font-size:50px;}
+.ni2.c1{background:linear-gradient(135deg,#F4E7D3,#EDD9BC);}
+.ni2.c2{background:linear-gradient(135deg,#FDE8D0,#F5C9A0);}
+.ni2.c3{background:linear-gradient(135deg,#E8F0DC,#D0DDB8);}
+.ni2.c4{background:linear-gradient(135deg,#E0EEF8,#C0D8EE);}
+.ni2.c5{background:linear-gradient(135deg,#F0E0F8,#D8C0EE);}
+.nb{padding:18px;}
+.nc{font-family:'Kanit',sans-serif;font-size:11px;font-weight:500;color:var(--orange);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;display:block;}
+.nb h3{font-family:'Kanit',sans-serif;font-weight:600;font-size:14px;color:var(--olive);margin-bottom:5px;line-height:1.5;}
+.nb p{font-family:'Sarabun',sans-serif;font-size:12px;color:#999;line-height:1.6;margin-bottom:12px;}
+.nf{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px;}
+.nd{font-family:'Sarabun',sans-serif;font-size:11px;color:#bbb;}
+.nact{display:flex;gap:5px;}
+.esm{padding:3px 9px;border-radius:6px;border:none;cursor:pointer;font-family:'Kanit',sans-serif;font-size:11px;}
+.esm.e{background:#FFF3E0;color:var(--orange);}
+.esm.d{background:#FEE;color:#e74c3c;}
+.esm:hover{opacity:.8;}
+
+/* DOCS */
+.dg{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;}
+.dc{border-radius:18px;padding:30px 18px;text-align:center;transition:.3s;text-decoration:none;display:block;border:2px solid transparent;position:relative;}
+.dc.d1{background:#FEF3E8;}.dc.d2{background:#F0F5E8;}.dc.d3{background:#FFF8E8;}.dc.d4{background:#E8F2F8;}
+.dc:hover{transform:translateY(-7px);box-shadow:0 18px 44px rgba(0,0,0,.09);}
+.dc.d1:hover{border-color:var(--orange);}.dc.d2:hover{border-color:#7BAE3E;}.dc.d3:hover{border-color:var(--golden);}.dc.d4:hover{border-color:#4A90A8;}
+.di{font-size:44px;margin-bottom:14px;display:block;}
+.dc h3{font-family:'Kanit',sans-serif;font-weight:600;font-size:15px;color:var(--olive);margin-bottom:7px;}
+.dc p{font-family:'Sarabun',sans-serif;font-size:12px;color:#888;line-height:1.6;margin-bottom:14px;}
+.db{display:inline-flex;align-items:center;gap:5px;padding:8px 16px;border-radius:9px;font-family:'Kanit',sans-serif;font-size:12px;font-weight:500;}
+.dc.d1 .db{background:var(--orange);color:#fff;}.dc.d2 .db{background:#7BAE3E;color:#fff;}
+.dc.d3 .db{background:var(--golden);color:#fff;}.dc.d4 .db{background:#4A90A8;color:#fff;}
+.dc-edit{position:absolute;top:10px;right:10px;width:28px;height:28px;background:rgba(0,0,0,.12);border:none;border-radius:50%;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;opacity:0;transition:.2s;}
+.dc:hover .dc-edit{opacity:1;}
+
+/* GALLERY */
+.gal-sec{background:var(--cream);}
+.gg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.gi{border-radius:12px;overflow:hidden;cursor:pointer;position:relative;height:180px;display:flex;align-items:center;justify-content:center;transition:.3s;}
+.gi:hover{transform:scale(1.02);box-shadow:0 10px 28px rgba(0,0,0,.13);}
+.gi:hover .gov{opacity:1;}
+.gi-bg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:52px;}
+.gi.g1{background:linear-gradient(135deg,#F4E7D3,#E3651D22);}
+.gi.g2{background:linear-gradient(135deg,#E8F0DC,#3C412C22);}
+.gi.g3{background:linear-gradient(135deg,#FFF8E0,#F6B73C33);}
+.gi.g4{background:linear-gradient(135deg,#E8F2F8,#4A90A822);}
+.gi.g5{background:linear-gradient(135deg,#F0E8F8,#9B59B622);}
+.gi.lg{grid-column:span 2;}
+.gov{position:absolute;inset:0;background:rgba(60,65,44,.7);display:flex;align-items:center;justify-content:center;opacity:0;transition:.3s;}
+.gov span{color:#fff;font-family:'Kanit',sans-serif;font-size:14px;font-weight:500;}
+
+/* PERSONNEL SECTION */
+.pax{background:var(--cream);}
+.pax-card{background:#fff;border-radius:22px;padding:50px 40px;text-align:center;max-width:360px;margin:0 auto;box-shadow:0 8px 28px rgba(0,0,0,.07);cursor:pointer;transition:.3s;border:2px solid transparent;}
+.pax-card:hover{transform:translateY(-7px);box-shadow:0 18px 44px rgba(227,101,29,.18);border-color:var(--orange);}
+.pax-icon{font-size:78px;margin-bottom:18px;display:block;}
+.pax-card h3{font-family:'Kanit',sans-serif;font-weight:700;font-size:21px;color:var(--olive);margin-bottom:7px;}
+.pax-card p{font-family:'Sarabun',sans-serif;font-size:14px;color:#888;line-height:1.7;}
+
+/* CONTACT */
+.con-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start;}
+.ci{display:flex;flex-direction:column;gap:20px;}
+.cit{display:flex;align-items:flex-start;gap:12px;}
+.cion{width:42px;height:42px;border-radius:10px;background:var(--cream);display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;}
+.cit h4{font-family:'Kanit',sans-serif;font-weight:600;font-size:14px;color:var(--olive);margin-bottom:2px;}
+.cit p{font-family:'Sarabun',sans-serif;font-size:13px;color:#666;line-height:1.7;}
+.map-ph{background:var(--cream);border-radius:16px;height:280px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;font-size:42px;}
+.soc{display:flex;gap:9px;margin-top:5px;}
+.sb{padding:8px 16px;border-radius:9px;font-family:'Kanit',sans-serif;font-size:13px;font-weight:500;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:.2s;}
+.sb.fb{background:#1877F2;color:#fff;}.sb.ln{background:#00B900;color:#fff;}
+.sb:hover{opacity:.85;transform:translateY(-2px);}
+
+/* FOOTER */
+footer{background:var(--olive);color:#fff;padding:52px 0 0;}
+.fg{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:32px;margin-bottom:40px;}
+.fb2{display:flex;flex-direction:column;gap:10px;}
+.fb2 img{width:56px;height:56px;object-fit:contain;background:#fff;border-radius:50%;padding:4px;}
+.fb2 h3{font-family:'Kanit',sans-serif;font-weight:600;font-size:14px;line-height:1.4;}
+.fb2 p{font-family:'Sarabun',sans-serif;font-size:12px;color:rgba(255,255,255,.5);line-height:1.8;}
+.fc h4{font-family:'Kanit',sans-serif;font-weight:600;font-size:13px;margin-bottom:12px;color:var(--golden);}
+.fc ul{list-style:none;display:flex;flex-direction:column;gap:6px;}
+.fc ul a{color:rgba(255,255,255,.6);text-decoration:none;font-family:'Sarabun',sans-serif;font-size:12px;transition:.2s;}
+.fc ul a:hover{color:#fff;}
+.fbot{border-top:1px solid rgba(255,255,255,.1);padding:16px 0;text-align:center;font-family:'Sarabun',sans-serif;font-size:12px;color:rgba(255,255,255,.35);}
+
+/* BACK TO TOP */
+.bt{position:fixed;bottom:24px;right:24px;width:46px;height:46px;background:var(--orange);color:#fff;border:none;border-radius:50%;font-size:18px;cursor:pointer;box-shadow:0 4px 18px rgba(227,101,29,.4);transition:.3s;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;z-index:500;}
+.bt.on{opacity:1;pointer-events:all;}
+.bt:hover{transform:translateY(-3px);}
+
+/* ANIM */
+.anim{opacity:0;transform:translateY(26px);transition:opacity .5s ease,transform .5s ease;}
+.anim.v{opacity:1;transform:none;}
+.d1x{transition-delay:.1s;}.d2x{transition-delay:.2s;}.d3x{transition-delay:.3s;}
+
+/* TOAST */
+.toast{position:fixed;bottom:80px;right:24px;background:var(--olive);color:#fff;padding:12px 20px;border-radius:12px;font-family:'Kanit',sans-serif;font-size:14px;z-index:9999;opacity:0;transform:translateY(10px);transition:.3s;pointer-events:none;}
+.toast.show{opacity:1;transform:none;}
+
+/* RESPONSIVE */
+@media(max-width:1024px){.dg{grid-template-columns:repeat(2,1fr);}.fg{grid-template-columns:1fr 1fr;}}
+@media(max-width:768px){
+  .nm,.na .ic-btn:not(.ic-srch){display:none;}.hb{display:flex;}
+  .hc{flex-direction:column;text-align:center;padding-top:88px;}.hr{display:none;}
+  .h-btns{justify-content:center;}
+  .ag{grid-template-columns:1fr 1fr;}
+  .mg{grid-template-columns:repeat(3,1fr);max-width:100%;}
+  .sg{max-width:300px;}
+  .ng{grid-template-columns:1fr;}
+  .dir-card{flex-direction:column;text-align:center;}
+  .dg{grid-template-columns:1fr 1fr;}
+  .gg{grid-template-columns:repeat(2,1fr);}.gi.lg{grid-column:span 1;}
+  .con-grid{grid-template-columns:1fr;}
+  .fg{grid-template-columns:1fr;}
+}
+@media(max-width:480px){.ag{grid-template-columns:1fr;}.dg{grid-template-columns:1fr;}.mg{grid-template-columns:repeat(3,1fr);}}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-emoji">🏫</div>
+  <div class="loader-name">โรงเรียนบ้านนิคมสายโท 12 เหนือ</div>
+  <div class="loader-bar-wrap"><div class="loader-bar-fill"></div></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">บันทึกสำเร็จ ✓</div>
+
+<!-- SEARCH -->
+<div id="searchBox">
+  <button class="btn-x" onclick="closeSearch()">✕</button>
+  <div class="search-hint">ค้นหาข้อมูลในเว็บไซต์</div>
+  <input type="text" id="srInput" placeholder="พิมพ์คำค้นหา..." oninput="doSearch(this.value)">
+  <div id="searchResults"></div>
+</div>
+
+<!-- EDIT PANEL -->
+<div id="editPanel">
+  <div class="ep-box">
+    <div class="ep-head">
+      <h3 id="epTitle">แก้ไขข้อมูล</h3>
+      <button class="btn-x" onclick="closeEdit()">✕</button>
+    </div>
+    <div class="ep-body" id="epBody"></div>
+    <div class="ep-foot">
+      <button class="btn-cancel" onclick="closeEdit()">ยกเลิก</button>
+      <button class="btn-save" id="epSaveBtn" onclick="doSave()">💾 บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- STAFF MODAL -->
+<div id="staffModal">
+  <div class="sm-box">
+    <div class="sm-head">
+      <h2>👨‍🏫 บุคลากรโรงเรียน</h2>
+      <button class="btn-x" onclick="closeStaff()">✕</button>
+    </div>
+    <div class="sm-body">
+      <div class="sm-add-bar">
+        <label class="sm-toggle-priv">
+          <input type="checkbox" id="showPrivate" onchange="renderStaffGrid()">
+          🔐 แสดงข้อมูลส่วนตัว (เลขบัตร / เบอร์โทร)
+        </label>
+        <button class="btn-p" onclick="editStaff(null)">+ เพิ่มบุคลากร</button>
+      </div>
+      <div class="sm-tabs" id="smTabs"></div>
+      <div class="staff-grid" id="staffGrid"></div>
+      <div style="background:#f9f5f0;border-radius:10px;padding:10px 14px;">
+        <p style="font-family:'Sarabun',sans-serif;font-size:12px;color:#888;">💡 คลิกที่ชื่อ / ตำแหน่ง แล้วลากเมาส์เพื่อเลือกข้อความ จากนั้น <strong>Ctrl+C</strong> เพื่อคัดลอก</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<nav id="nav">
+  <div class="ni">
+    <a href="#" class="nl">
+      <img id="navLogo" src="" alt="โลโก้" style="display:none;">
+      <div id="navLogoPlaceholder" style="width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;">🏫</div>
+      <div class="nl-t" id="navName">โรงเรียนบ้านนิคมสายโท 12 เหนือ<br><span style="font-weight:300;font-size:11px;opacity:.7;">สพป.บุรีรัมย์ เขต 2</span></div>
+    </a>
+    <ul class="nm">
+      <li><a href="#hero">หน้าแรก</a></li>
+      <li><a href="#about">เกี่ยวกับ</a></li>
+      <li><a href="#staff-sec">บุคลากร</a></li>
+      <li><a href="#news">ข่าวสาร</a></li>
+      <li><a href="#docs">เอกสาร</a></li>
+      <li><a href="#gallery">ภาพกิจกรรม</a></li>
+      <li><a href="#contact">ติดต่อ</a></li>
+    </ul>
+    <div class="na">
+      <button class="ic-btn ic-srch" onclick="openSearch()" title="ค้นหา">🔍</button>
+      <button class="ic-btn" onclick="openEdit('school')" title="ตั้งค่าโรงเรียน">⚙️</button>
+      <button class="hb" id="hb" onclick="toggleMob()"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mob-menu" id="mobMenu">
+  <button class="mob-x" onclick="toggleMob()">✕</button>
+  <a href="#hero" onclick="toggleMob()">🏠 หน้าแรก</a>
+  <a href="#about" onclick="toggleMob()">🏫 เกี่ยวกับ</a>
+  <a href="#staff-sec" onclick="toggleMob()">👨‍🏫 บุคลากร</a>
+  <a href="#news" onclick="toggleMob()">📰 ข่าวสาร</a>
+  <a href="#docs" onclick="toggleMob()">📁 เอกสาร</a>
+  <a href="#gallery" onclick="toggleMob()">🖼 ภาพกิจกรรม</a>
+  <a href="#contact" onclick="toggleMob()">📞 ติดต่อ</a>
+</div>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hbg b1"></div><div class="hbg b2"></div><div class="hbg b3"></div>
+  <div class="hc">
+    <div class="hl">
+      <div class="h-badge"><span id="heroBadge">⭐ สังกัด สพป.บุรีรัมย์ เขต 2</span></div>
+      <h1 class="h-title" id="heroTitle">โรงเรียนบ้านนิคมสายโท 12 เหนือ</h1>
+      <p class="h-sub" id="heroSub">Ban Nikhom Saito 12 Nuea School</p>
+      <p class="h-motto" id="heroMotto">"เรียนดี มีคุณธรรม นำสังคม"</p>
+      <div class="h-btns">
+        <a href="#about" class="btn-p">🏫 เกี่ยวกับโรงเรียน</a>
+        <a href="#news" class="btn-s">📰 ข่าวประชาสัมพันธ์</a>
+        <a href="#docs" class="btn-s">📁 ระบบจัดเก็บเอกสาร</a>
+      </div>
+    </div>
+    <div class="hr">
+      <!-- รูปภาพโรงเรียน — คลิกเพื่อเพิ่ม -->
+      <div class="hero-img-wrap" id="heroImgWrap" onclick="document.getElementById('heroImgInput').click()">
+        <img id="heroImg" src="" alt="ภาพโรงเรียน">
+        <div class="hero-img-placeholder" id="heroImgPlaceholder">
+          <span>📷</span>
+          <p>คลิกเพื่อเพิ่ม<br>ภาพโรงเรียน</p>
+        </div>
+        <button class="hero-img-edit" title="เปลี่ยนรูป">✏️</button>
+      </div>
+      <input type="file" id="heroImgInput" class="hero-img-input" accept="image/*" onchange="uploadHeroImg(this)">
+    </div>
+  </div>
+</section>
+
+<!-- QUICK MENU -->
+<section class="qm" id="qm">
+  <div class="con">
+    <div class="s-head c">
+      <span class="s-label">เมนูหลัก</span>
+      <h2 class="s-title">บริการสำหรับผู้ปกครองและนักเรียน
+        <button class="sec-edit-btn" onclick="openEdit('menu')">✏️ แก้ไขเมนู</button>
+      </h2>
+    </div>
+    <div class="mg" id="menuGrid"></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="con">
+    <div class="s-head">
+      <span class="s-label">รู้จักเรา</span>
+      <h2 class="s-title">เกี่ยวกับโรงเรียน
+        <button class="sec-edit-btn" onclick="openEdit('about')">✏️ แก้ไข</button>
+      </h2>
+      <p class="s-sub">ข้อมูลพื้นฐานและอัตลักษณ์ของโรงเรียนบ้านนิคมสายโท 12 เหนือ</p>
+    </div>
+    <div class="ag" id="aboutGrid"></div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="stats">
+  <div class="con">
+    <div class="s-head c" style="margin-bottom:36px;">
+      <span class="s-label" style="color:rgba(255,255,255,.6);">ข้อมูลโรงเรียน</span>
+      <h2 class="s-title" style="color:#fff;">สถิติปีการศึกษา <span id="statsYear">2569</span>
+        <button class="sec-edit-btn" onclick="openEdit('stats')" style="border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:rgba(255,255,255,.7);">✏️ แก้ไข</button>
+      </h2>
+    </div>
+    <div class="sg">
+      <div class="si anim"><span class="si-icon">👨‍🎓</span><span class="sn" data-target="44" id="statSt">0</span><span class="sl">นักเรียน</span></div>
+      <div class="si anim d1x"><span class="si-icon">👩‍🏫</span><span class="sn" data-target="8" id="statTc">0</span><span class="sl">ครูและบุคลากร</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- DIRECTOR -->
+<section class="dir-sec">
+  <div class="con">
+    <div class="s-head c">
+      <span class="s-label">ผู้บริหาร</span>
+      <h2 class="s-title">สารจากผู้อำนวยการ
+        <button class="sec-edit-btn" onclick="openEdit('director')">✏️ แก้ไข</button>
+      </h2>
+    </div>
+    <div class="dir-card anim">
+      <div class="dir-photo" id="dirPhotoWrap"><span id="dirEmoji">👨‍💼</span></div>
+      <div>
+        <p class="dir-q" id="dirQuote">"โรงเรียนบ้านนิคมสายโท 12 เหนือ มุ่งมั่นในการพัฒนาคุณภาพการศึกษาให้กับเยาวชนในชุมชนของเรา เราเชื่อว่าการศึกษาที่ดีคือรากฐานสำคัญในการสร้างอนาคตที่มั่นคงและสดใสให้กับนักเรียนทุกคน"</p>
+        <div class="dir-name" id="dirName">นายณรงค์ ฉกรรจ์ศิลป์</div>
+        <div class="dir-pos" id="dirPos">ผู้อำนวยการโรงเรียนบ้านนิคมสายโท 12 เหนือ</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NEWS -->
+<section id="news" class="news-sec">
+  <div class="con">
+    <div class="n-bar">
+      <div><span class="s-label">ข่าวสาร</span><h2 class="s-title" style="margin-bottom:0;">ข่าวประชาสัมพันธ์</h2></div>
+      <button class="btn-p" onclick="openEdit('news')">✏️ จัดการข่าว</button>
+    </div>
+    <div class="ng" id="newsGrid"></div>
+  </div>
+</section>
+
+<!-- STAFF SECTION -->
+<section class="pax" id="staff-sec">
+  <div class="con">
+    <div class="s-head c">
+      <span class="s-label">ทีมของเรา</span>
+      <h2 class="s-title">บุคลากรโรงเรียน</h2>
+      <p class="s-sub">คลิกเพื่อดูและแก้ไขข้อมูลครูและบุคลากร</p>
+    </div>
+    <div class="anim" style="display:flex;justify-content:center;">
+      <div class="pax-card" onclick="openStaff()">
+        <span class="pax-icon">👨‍🏫</span>
+        <h3>ดูข้อมูลบุคลากร</h3>
+        <p id="staffCountText">คลิกเพื่อดูรายละเอียดและแก้ไข</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DOCS -->
+<section id="docs">
+  <div class="con">
+    <div class="s-head c">
+      <span class="s-label">เอกสาร</span>
+      <h2 class="s-title">ระบบจัดเก็บเอกสาร 4 ฝ่าย
+        <button class="sec-edit-btn" onclick="openEdit('docs')">✏️ แก้ไขลิงก์</button>
+      </h2>
+      <p class="s-sub">เชื่อมต่อกับ Google Drive</p>
+    </div>
+    <div class="dg" id="docsGrid"></div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section class="gal-sec" id="gallery">
+  <div class="con">
+    <div class="s-head">
+      <span class="s-label">ภาพกิจกรรม</span>
+      <h2 class="s-title">ความทรงจำในรั้วโรงเรียน
+        <button class="sec-edit-btn" onclick="openEdit('gallery')">✏️ แก้ไข</button>
+      </h2>
+      <p class="s-sub">คลิกที่ภาพเพื่อเปิด Google Drive</p>
+    </div>
+    <div class="gg" id="galleryGrid"></div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="con">
+    <div class="s-head">
+      <span class="s-label">ติดต่อ</span>
+      <h2 class="s-title">ติดต่อโรงเรียน
+        <button class="sec-edit-btn" onclick="openEdit('contact')">✏️ แก้ไข</button>
+      </h2>
+    </div>
+    <div class="con-grid">
+      <div class="ci">
+        <div class="cit"><div class="cion">📍</div><div><h4>ที่อยู่</h4><p id="conAddr">โรงเรียนบ้านนิคมสายโท 12 เหนือ<br>หมู่ที่ 8 ต.สายตะกู อ.บ้านกรวด จ.บุรีรัมย์<br>สังกัด สพป.บุรีรัมย์ เขต 2</p></div></div>
+        <div class="cit"><div class="cion">📞</div><div><h4>โทรศัพท์</h4><p id="conPhone">ติดต่อโรงเรียนในเวลาราชการ<br>08:00–16:30 น. วันจันทร์–ศุกร์</p></div></div>
+        <div class="cit"><div class="cion">📱</div><div><h4>โซเชียลมีเดีย</h4>
+          <div class="soc"><a id="fbLink" href="#" class="sb fb" target="_blank">👍 Facebook</a><a id="lineLink" href="#" class="sb ln" target="_blank">💬 Line</a></div>
+        </div></div>
+      </div>
+      <div class="anim d1x">
+        <div class="map-ph">
+          <span>🗺️</span>
+          <div style="font-family:'Kanit',sans-serif;font-size:14px;color:var(--olive);">แผนที่โรงเรียน</div>
+          <div style="font-family:'Sarabun',sans-serif;font-size:12px;color:#999;text-align:center;" id="conMapAddr">หมู่ที่ 8 ต.สายตะกู<br>อ.บ้านกรวด จ.บุรีรัมย์</div>
+          <a id="mapLink" href="https://maps.google.com/?q=บ้านนิคมสายโท12เหนือบ้านกรวดบุรีรัมย์" target="_blank" class="btn-p" style="font-size:13px;padding:9px 16px;">เปิด Google Maps</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="con">
+    <div class="fg">
+      <div class="fb2">
+        <div style="width:56px;height:56px;border-radius:50%;background:var(--orange);display:flex;align-items:center;justify-content:center;font-size:24px;">🏫</div>
+        <h3 id="footerName">โรงเรียนบ้านนิคมสายโท 12 เหนือ</h3>
+        <p id="footerAddr">สังกัดสำนักงานเขตพื้นที่การศึกษาประถมศึกษาบุรีรัมย์ เขต 2<br>หมู่ที่ 8 ต.สายตะกู อ.บ้านกรวด จ.บุรีรัมย์</p>
+      </div>
+      <div class="fc"><h4>เมนูหลัก</h4><ul><li><a href="#hero">หน้าแรก</a></li><li><a href="#about">เกี่ยวกับโรงเรียน</a></li><li><a href="#staff-sec">บุคลากร</a></li><li><a href="#news">ข่าวสาร</a></li></ul></div>
+      <div class="fc"><h4>บริการ</h4><ul><li><a href="#docs">เอกสาร 4 ฝ่าย</a></li><li><a href="#gallery">ภาพกิจกรรม</a></li><li><a href="#contact">ติดต่อ</a></li></ul></div>
+      <div class="fc"><h4>ลิงก์ภายนอก</h4><ul><li><a href="https://www.obecschools.org" target="_blank">สพฐ.</a></li><li><a href="#" target="_blank">สพป.บุรีรัมย์ เขต 2</a></li><li><a href="https://www.moe.go.th" target="_blank">กระทรวงศึกษา</a></li></ul></div>
+    </div>
+  </div>
+  <div class="fbot"><div class="con">© <span id="footerYear">2569</span> โรงเรียนบ้านนิคมสายโท 12 เหนือ | สงวนลิขสิทธิ์ทุกประการ</div></div>
+</footer>
+
+<button class="bt" id="bt" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+// ============================================================
+// DEFAULT DATA
+// ============================================================
+var DEF = {
+  school:{name:'โรงเรียนบ้านนิคมสายโท 12 เหนือ',nameEn:'Ban Nikhom Saito 12 Nuea School',motto:'"เรียนดี มีคุณธรรม นำสังคม"',badge:'⭐ สังกัด สพป.บุรีรัมย์ เขต 2',year:'2569'},
+  stats:{students:44,teachers:8},
+  director:{name:'นายณรงค์ ฉกรรจ์ศิลป์',pos:'ผู้อำนวยการโรงเรียนบ้านนิคมสายโท 12 เหนือ',quote:'"โรงเรียนบ้านนิคมสายโท 12 เหนือ มุ่งมั่นในการพัฒนาคุณภาพการศึกษาให้กับเยาวชนในชุมชนของเรา เราเชื่อว่าการศึกษาที่ดีคือรากฐานสำคัญในการสร้างอนาคตที่มั่นคงและสดใสให้กับนักเรียนทุกคน"',emoji:'👨‍💼',photo:''},
+  contact:{addr:'โรงเรียนบ้านนิคมสายโท 12 เหนือ\nหมู่ที่ 8 ต.สายตะกู อ.บ้านกรวด จ.บุรีรัมย์\nสังกัด สพป.บุรีรัมย์ เขต 2',phone:'ติดต่อโรงเรียนในเวลาราชการ\n08:00–16:30 น. วันจันทร์–ศุกร์',mapAddr:'หมู่ที่ 8 ต.สายตะกู\nอ.บ้านกรวด จ.บุรีรัมย์',mapUrl:'https://maps.google.com/?q=บ้านนิคมสายโท12เหนือบ้านกรวดบุรีรัมย์',fb:'#',line:'#'},
+  menu:[
+    {icon:'🏫',label:'เกี่ยวกับโรงเรียน',href:'#about'},
+    {icon:'👨‍🏫',label:'บุคลากร',href:'#staff-sec'},
+    {icon:'📁',label:'เอกสาร 4 ฝ่าย',href:'#docs'},
+    {icon:'📰',label:'ข่าวประชาสัมพันธ์',href:'#news'},
+    {icon:'🖼',label:'ภาพกิจกรรม',href:'#gallery'},
+    {icon:'📞',label:'ติดต่อเรา',href:'#contact'}
+  ],
+  about:[
+    {icon:'📖',title:'ประวัติโรงเรียน',text:'โรงเรียนบ้านนิคมสายโท 12 เหนือ ก่อตั้งขึ้นเพื่อให้บริการด้านการศึกษาแก่นักเรียนในชุมชน สังกัดสำนักงานเขตพื้นที่การศึกษาประถมศึกษาบุรีรัมย์ เขต 2'},
+    {icon:'🔭',title:'วิสัยทัศน์',text:'มุ่งจัดการศึกษาให้นักเรียนมีคุณภาพตามมาตรฐาน มีคุณธรรมจริยธรรม ดำรงชีวิตตามหลักปรัชญาเศรษฐกิจพอเพียง'},
+    {icon:'🎯',title:'พันธกิจ',text:'พัฒนาคุณภาพผู้เรียนให้มีความรู้ ทักษะ และคุณลักษณะที่พึงประสงค์ ส่งเสริมครูและบุคลากรทางการศึกษาให้มีสมรรถนะสูง'},
+    {icon:'✨',title:'อัตลักษณ์',text:'นักเรียนมีความรับผิดชอบ มีจิตอาสา และรักการเรียนรู้ ยึดมั่นในคุณธรรมและจริยธรรม'},
+    {icon:'🌟',title:'เอกลักษณ์',text:'โรงเรียนส่งเสริมทักษะด้านเกษตรกรรมและการเรียนรู้จากธรรมชาติ บูรณาการหลักปรัชญาเศรษฐกิจพอเพียง'},
+    {icon:'💎',title:'ปรัชญาโรงเรียน',text:'"ความรู้ดี มีคุณธรรม นำชีวิต" เพื่อพัฒนานักเรียนให้เป็นคนดี คนเก่ง และมีความสุข'}
+  ],
+  news:[
+    {id:1,cat:'กิจกรรม',title:'วันไหว้ครู ประจำปีการศึกษา 2569',content:'โรงเรียนจัดพิธีไหว้ครูประจำปีการศึกษา 2569 เพื่อแสดงความกตัญญูกตเวทีต่อครูอาจารย์',date:'15 มิถุนายน 2569',emoji:'🎉',color:'c1'},
+    {id:2,cat:'ความสำเร็จ',title:'นักเรียนคว้ารางวัลการแข่งขันทักษะวิชาการ',content:'ขอแสดงความยินดีกับนักเรียนที่ได้รับรางวัลชนะเลิศการแข่งขันทักษะวิชาการระดับเขตพื้นที่',date:'10 มิถุนายน 2569',emoji:'🏆',color:'c2'},
+    {id:3,cat:'โครงการ',title:'โครงการเกษตรพอเพียงเพื่อนักเรียน',content:'โรงเรียนเปิดตัวโครงการเกษตรพอเพียง นักเรียนได้เรียนรู้การปลูกผักปลอดสารพิษ',date:'5 มิถุนายน 2569',emoji:'🌿',color:'c3'}
+  ],
+  docs:[
+    {icon:'📚',title:'บริหารงานวิชาการ',desc:'แผนการสอน หลักสูตร ผลการเรียน เอกสารประเมินผล',url:'https://drive.google.com',cls:'d1'},
+    {icon:'👥',title:'บริหารงานบุคคล',desc:'ข้อมูลบุคลากร สัญญาจ้าง การลา เอกสารบุคลากร',url:'https://drive.google.com',cls:'d2'},
+    {icon:'💰',title:'บริหารงานงบประมาณ',desc:'แผนการใช้จ่าย รายงานการเงิน เอกสารงบประมาณ',url:'https://drive.google.com',cls:'d3'},
+    {icon:'🏢',title:'บริหารงานทั่วไป',desc:'หนังสือราชการ บันทึกการประชุม คำสั่ง',url:'https://drive.google.com',cls:'d4'}
+  ],
+  gallery:[
+    {emoji:'🎉',label:'วันไหว้ครู 2569',url:'https://drive.google.com',large:true,cls:'g1'},
+    {emoji:'🌿',label:'โครงการเกษตร',url:'https://drive.google.com',large:false,cls:'g2'},
+    {emoji:'🏆',label:'รับรางวัล',url:'https://drive.google.com',large:false,cls:'g3'},
+    {emoji:'📚',label:'กิจกรรมวิชาการ',url:'https://drive.google.com',large:false,cls:'g4'},
+    {emoji:'🎨',label:'ศิลปะและวัฒนธรรม',url:'https://drive.google.com',large:true,cls:'g5'}
+  ],
+  staff:[
+    {id:1,name:'นายณรงค์ ฉกรรจ์ศิลป์',pos:'ผู้อำนวยการโรงเรียน',cls:'ผู้อำนวยการ',emoji:'👨‍💼',photo:'',idcard:'',phone:''},
+    {id:2,name:'ครูอนุบาล 2-3',pos:'ครูประจำชั้นอนุบาล 2-3',cls:'ครูอนุบาล 2-3',emoji:'👩‍🏫',photo:'',idcard:'',phone:''},
+    {id:3,name:'ครูป.1-2',pos:'ครูประจำชั้น ป.1-2',cls:'ครูป.1-2',emoji:'👨‍🏫',photo:'',idcard:'',phone:''},
+    {id:4,name:'ครูป.3',pos:'ครูประจำชั้น ป.3',cls:'ครูป.3',emoji:'👩‍🏫',photo:'',idcard:'',phone:''},
+    {id:5,name:'ครูป.4-5',pos:'ครูประจำชั้น ป.4-5',cls:'ครูป.4-5',emoji:'👨‍🏫',photo:'',idcard:'',phone:''},
+    {id:6,name:'ครูป.6',pos:'ครูประจำชั้น ป.6',cls:'ครูป.6',emoji:'👩‍🏫',photo:'',idcard:'',phone:''},
+    {id:7,name:'เจ้าหน้าที่ธุรการ',pos:'ธุรการโรงเรียน',cls:'ธุรการ',emoji:'💼',photo:'',idcard:'',phone:''},
+    {id:8,name:'นักการภารโรง',pos:'นักการภารโรง',cls:'นักการภารโรง',emoji:'👷',photo:'',idcard:'',phone:''}
+  ]
+};
+
+// ============================================================
+// STORAGE
+// ============================================================
+function ld(k){try{var v=localStorage.getItem('s12_'+k);return v?JSON.parse(v):null;}catch(e){return null;}}
+function sv(k,v){try{localStorage.setItem('s12_'+k,JSON.stringify(v));}catch(e){alert('พื้นที่จัดเก็บเต็ม กรุณาลบรูปภาพบางส่วน');}}
+function get(k){return ld(k)||JSON.parse(JSON.stringify(DEF[k]));}
+
+// ============================================================
+// HERO IMAGE UPLOAD
+// ============================================================
+function uploadHeroImg(input){
+  if(!input.files||!input.files[0])return;
+  var reader=new FileReader();
+  reader.onload=function(e){
+    var data=e.target.result;
+    sv('heroImg',data);
+    setHeroImg(data);
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+function setHeroImg(src){
+  var img=document.getElementById('heroImg');
+  var ph=document.getElementById('heroImgPlaceholder');
+  if(src){
+    img.src=src;
+    img.classList.add('has-img');
+    ph.style.display='none';
+  } else {
+    img.classList.remove('has-img');
+    ph.style.display='flex';
+  }
+}
+
+// ============================================================
+// STAFF PHOTO UPLOAD (per card)
+// ============================================================
+function uploadStaffPhoto(staffId, input){
+  if(!input.files||!input.files[0])return;
+  var reader=new FileReader();
+  reader.onload=function(e){
+    var data=e.target.result;
+    var all=get('staff');
+    var idx=all.findIndex(function(x){return x.id===staffId;});
+    if(idx>=0){all[idx].photo=data;sv('staff',all);}
+    renderStaffGrid();
+    showToast('บันทึกรูปภาพสำเร็จ ✓');
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+
+// ============================================================
+// RENDER
+// ============================================================
+function renderAll(){
+  setHeroImg(ld('heroImg')||'');
+  renderSchool();renderMenu();renderAbout();renderStats();
+  renderDirector();renderNews();renderDocs();renderGallery();
+  renderContact();renderStaffCount();
+}
+
+function renderSchool(){
+  var d=get('school');
+  document.getElementById('heroTitle').textContent=d.name;
+  document.getElementById('heroSub').textContent=d.nameEn;
+  document.getElementById('heroMotto').textContent=d.motto;
+  document.getElementById('heroBadge').textContent=d.badge;
+  document.getElementById('navName').innerHTML=d.name+'<br><span style="font-weight:300;font-size:11px;opacity:.7;">สพป.บุรีรัมย์ เขต 2</span>';
+  document.getElementById('footerName').textContent=d.name;
+  document.getElementById('statsYear').textContent=d.year;
+  document.getElementById('footerYear').textContent=d.year;
+}
+
+function renderMenu(){
+  var m=get('menu');
+  document.getElementById('menuGrid').innerHTML=m.map(function(item){
+    return '<a href="'+item.href+'" class="mc anim"><span class="mi">'+item.icon+'</span><h3>'+item.label+'</h3></a>';
+  }).join('');
+  observeAnims();
+}
+
+function renderAbout(){
+  var a=get('about');
+  document.getElementById('aboutGrid').innerHTML=a.map(function(c){
+    return '<div class="ac anim"><span class="ac-icon">'+c.icon+'</span><h3>'+c.title+'</h3><p>'+c.text+'</p></div>';
+  }).join('');
+  observeAnims();
+}
+
+function renderStats(){
+  var s=get('stats');
+  var els=document.querySelectorAll('[data-target]');
+  if(els[0])els[0].dataset.target=s.students;
+  if(els[1])els[1].dataset.target=s.teachers;
+  counted=false;
+}
+
+function renderDirector(){
+  var d=get('director');
+  document.getElementById('dirName').textContent=d.name;
+  document.getElementById('dirPos').textContent=d.pos;
+  document.getElementById('dirQuote').textContent=d.quote;
+  if(d.photo){
+    document.getElementById('dirPhotoWrap').innerHTML='<img src="'+d.photo+'" alt="ผอ.">';
+  } else {
+    document.getElementById('dirPhotoWrap').innerHTML='<span id="dirEmoji">'+d.emoji+'</span>';
+  }
+}
+
+var newsColors=['c1','c2','c3','c4','c5'];
+function renderNews(){
+  var n=get('news');
+  var g=document.getElementById('newsGrid');
+  if(!n.length){g.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:48px;color:#aaa;">ยังไม่มีข่าว</div>';return;}
+  g.innerHTML=n.map(function(item,i){
+    return '<div class="ncard anim"><div class="ni2 '+(item.color||newsColors[i%5])+'"><span>'+item.emoji+'</span></div>'
+      +'<div class="nb"><span class="nc">'+item.cat+'</span><h3>'+item.title+'</h3><p>'+item.content+'</p>'
+      +'<div class="nf"><span class="nd">📅 '+item.date+'</span>'
+      +'<div class="nact"><button class="esm e" onclick="editNewsItem('+i+')">✏️</button><button class="esm d" onclick="delNews('+i+')">🗑️</button></div>'
+      +'</div></div></div>';
+  }).join('');
+  observeAnims();
+}
+
+function renderDocs(){
+  var docs=get('docs');
+  var bc={'d1':'var(--orange)','d2':'#7BAE3E','d3':'var(--golden)','d4':'#4A90A8'};
+  document.getElementById('docsGrid').innerHTML=docs.map(function(d,i){
+    return '<div class="dc '+d.cls+'" onclick="window.open(\''+d.url+'\',\'_blank\')">'
+      +'<button class="dc-edit" onclick="event.stopPropagation();editDocItem('+i+')" title="แก้ไข">✏️</button>'
+      +'<span class="di">'+d.icon+'</span><h3>'+d.title+'</h3><p>'+d.desc+'</p>'
+      +'<div class="db" style="background:'+bc[d.cls]+';color:#fff;">📂 เปิดโฟลเดอร์</div></div>';
+  }).join('');
+}
+
+function renderGallery(){
+  var g=get('gallery');
+  document.getElementById('galleryGrid').innerHTML=g.map(function(item){
+    return '<div class="gi '+(item.large?'lg ':'')+item.cls+' anim" onclick="window.open(\''+item.url+'\',\'_blank\')">'
+      +'<div class="gi-bg">'+item.emoji+'</div><div class="gov"><span>'+item.label+'</span></div></div>';
+  }).join('');
+  observeAnims();
+}
+
+function renderContact(){
+  var c=get('contact');
+  document.getElementById('conAddr').innerHTML=c.addr.replace(/\n/g,'<br>');
+  document.getElementById('conPhone').innerHTML=c.phone.replace(/\n/g,'<br>');
+  document.getElementById('conMapAddr').innerHTML=c.mapAddr.replace(/\n/g,'<br>');
+  document.getElementById('mapLink').href=c.mapUrl;
+  document.getElementById('fbLink').href=c.fb;
+  document.getElementById('lineLink').href=c.line;
+  document.getElementById('footerAddr').innerHTML=c.addr.replace(/\n/g,'<br>');
+}
+
+function renderStaffCount(){
+  var st=get('staff');
+  document.getElementById('staffCountText').innerHTML='ครูและบุคลากรทั้งหมด <strong>'+st.length+' คน</strong><br>คลิกเพื่อดูรายละเอียดและแก้ไข';
+}
+
+// ============================================================
+// STAFF MODAL
+// ============================================================
+var staffClass='ทั้งหมด';
+var CLASS_ORDER=['ทั้งหมด','ผู้อำนวยการ','ครูอนุบาล 2-3','ครูป.1-2','ครูป.3','ครูป.4-5','ครูป.6','ธุรการ','นักการภารโรง'];
+
+function openStaff(){document.getElementById('staffModal').classList.add('open');renderStaffTabs();renderStaffGrid();}
+function closeStaff(){document.getElementById('staffModal').classList.remove('open');}
+
+function getStaffClasses(){
+  var cls=['ทั้งหมด'];
+  get('staff').forEach(function(t){if(!cls.includes(t.cls))cls.push(t.cls);});
+  // sort by CLASS_ORDER
+  cls.sort(function(a,b){
+    var ai=CLASS_ORDER.indexOf(a); var bi=CLASS_ORDER.indexOf(b);
+    if(ai<0)ai=99; if(bi<0)bi=99;
+    return ai-bi;
+  });
+  return cls;
+}
+
+function renderStaffTabs(){
+  document.getElementById('smTabs').innerHTML=getStaffClasses().map(function(c){
+    return '<button class="sm-tab'+(c===staffClass?' on':'')+'" onclick="setStaffClass(\''+c+'\')">'+c+'</button>';
+  }).join('');
+}
+function setStaffClass(c){staffClass=c;renderStaffTabs();renderStaffGrid();}
+
+function renderStaffGrid(){
+  var showPriv=document.getElementById('showPrivate').checked;
+  var all=get('staff');
+  var filtered=staffClass==='ทั้งหมด'?all:all.filter(function(t){return t.cls===staffClass;});
+  if(!filtered.length){document.getElementById('staffGrid').innerHTML='<div style="grid-column:1/-1;text-align:center;padding:24px;color:#aaa;">ไม่มีข้อมูล</div>';return;}
+  document.getElementById('staffGrid').innerHTML=filtered.map(function(t){
+    var phInner=t.photo
+      ?'<img src="'+t.photo+'" alt="'+t.name+'" onerror="this.style.display=\'none\'">'
+      :'<span>'+( t.emoji||'👩‍🏫')+'</span>';
+    var privHtml='';
+    if(showPriv){
+      privHtml='<div class="staff-private show">'
+        +'<p><strong>เลขบัตร:</strong> '+(t.idcard||'—')+'</p>'
+        +'<p><strong>เบอร์โทร:</strong> '+(t.phone||'—')+'</p>'
+        +'</div>';
+    }
+    return '<div class="staff-card">'
+      +'<div class="staff-photo-wrap" onclick="document.getElementById(\'spi_'+t.id+'\').click()" title="คลิกเพื่อเปลี่ยนรูป">'
+      +'<div class="staff-photo">'+phInner+'</div>'
+      +'<div class="staff-photo-overlay">📷</div>'
+      +'</div>'
+      +'<input type="file" id="spi_'+t.id+'" class="staff-photo-input" accept="image/*" onchange="uploadStaffPhoto('+t.id+',this)">'
+      +'<div class="staff-name">'+t.name+'</div>'
+      +'<div class="staff-pos">'+t.pos+'</div>'
+      +'<div class="staff-cls">'+t.cls+'</div>'
+      +privHtml
+      +'<div class="staff-btns">'
+      +'<button class="esm e" onclick="editStaff('+t.id+')">✏️ แก้ไข</button>'
+      +'<button class="esm d" onclick="delStaff('+t.id+')">🗑️</button>'
+      +'</div></div>';
+  }).join('');
+}
+
+function editStaff(id){
+  closeStaff();
+  var all=get('staff');
+  var t=id?all.find(function(x){return x.id===id;}):null;
+  currentEditType='staff_item'; currentEditIndex=id||0;
+  var title=t?'✏️ แก้ไขข้อมูลบุคลากร':'➕ เพิ่มบุคลากร';
+  var clsOpts=['ผู้อำนวยการ','ครูอนุบาล 2-3','ครูป.1-2','ครูป.3','ครูป.4-5','ครูป.6','ธุรการ','นักการภารโรง'];
+  var body=f('ชื่อ-นามสกุล','st_name','text',t?t.name:'')
+    +frow(
+      '<div class="ep-field"><label>ชั้น/ฝ่าย</label><select id="ep_st_cls">'+
+      clsOpts.map(function(c){return '<option value="'+c+'"'+(t&&t.cls===c?' selected':'')+'>'+c+'</option>';}).join('')+
+      '</select></div>',
+      f('ตำแหน่ง','st_pos','text',t?t.pos:'')
+    )
+    +frow(
+      f('เลขบัตรประชาชน','st_idcard','text',t?t.idcard||'':''),
+      f('เบอร์โทรศัพท์','st_phone','text',t?t.phone||'':'')
+    )
+    +frow(
+      f('ไอคอน emoji','st_emoji','text',t?t.emoji||'👩‍🏫':'👩‍🏫'),
+      f('URL รูปภาพ (หรืออัปโหลดจากการ์ด)','st_photo','text',t&&t.photo&&t.photo.length<200?t.photo:'')
+    )
+    +'<div style="background:#f9f5f0;border-radius:8px;padding:10px;font-family:Sarabun,sans-serif;font-size:12px;color:#888;">💡 อัปโหลดรูปภาพได้โดยกดที่วงกลมรูปครูในหน้าบุคลากร</div>';
+  document.getElementById('epTitle').textContent=title;
+  document.getElementById('epBody').innerHTML=body;
+  document.getElementById('epSaveBtn').style.display='';
+  document.getElementById('editPanel').classList.add('open');
+}
+
+function delStaff(id){
+  if(!confirm('ลบบุคลากรนี้?'))return;
+  var all=get('staff').filter(function(t){return t.id!==id;});
+  sv('staff',all);renderStaffGrid();renderStaffTabs();renderStaffCount();
+}
+
+// ============================================================
+// EDIT PANEL ENGINE
+// ============================================================
+var currentEditType='';
+var currentEditIndex=-1;
+
+function openEdit(type){currentEditType=type;currentEditIndex=-1;buildEditForm(type);document.getElementById('editPanel').classList.add('open');}
+function closeEdit(){document.getElementById('editPanel').classList.remove('open');}
+
+function f(lbl,id,type,val){return '<div class="ep-field"><label>'+lbl+'</label><input type="'+type+'" id="ep_'+id+'" value="'+esc(String(val||''))+'"></div>';}
+function ft(lbl,id,val){return '<div class="ep-field"><label>'+lbl+'</label><textarea id="ep_'+id+'">'+esc(String(val||''))+'</textarea></div>';}
+function frow(a,b){return '<div class="ep-row">'+a+b+'</div>';}
+function fs(lbl,id,opts,val){return '<div class="ep-field"><label>'+lbl+'</label><select id="ep_'+id+'">'+opts.map(function(o){return '<option value="'+o+'"'+(o===val?' selected':'')+'>'+o+'</option>';}).join('')+'</select></div>';}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+function gv(id){var el=document.getElementById('ep_'+id);return el?el.value:'';}
+
+function buildEditForm(type){
+  var title='แก้ไขข้อมูล'; var body=''; var d;
+  document.getElementById('epSaveBtn').style.display='';
+
+  if(type==='school'){
+    title='⚙️ ตั้งค่าข้อมูลโรงเรียน'; d=get('school');
+    body=f('ชื่อโรงเรียน (ไทย)','school_name','text',d.name)
+      +f('ชื่อโรงเรียน (อังกฤษ)','school_nameEn','text',d.nameEn)
+      +f('คำขวัญ','school_motto','text',d.motto)
+      +f('Badge','school_badge','text',d.badge)
+      +f('ปีการศึกษา','school_year','text',d.year);
+  }
+  else if(type==='stats'){
+    title='📊 แก้ไขสถิติ'; d=get('stats');
+    body=f('จำนวนนักเรียน','stats_students','number',d.students)
+      +f('จำนวนครูและบุคลากร','stats_teachers','number',d.teachers);
+  }
+  else if(type==='director'){
+    title='👨‍💼 ข้อมูลผู้อำนวยการ'; d=get('director');
+    body=f('ชื่อ-สกุล','dir_name','text',d.name)
+      +f('ตำแหน่ง','dir_pos','text',d.pos)
+      +ft('คำกล่าว','dir_quote',d.quote)
+      +frow(f('emoji','dir_emoji','text',d.emoji),f('URL รูปภาพ','dir_photo','text',d.photo||''));
+  }
+  else if(type==='contact'){
+    title='📞 ข้อมูลติดต่อ'; d=get('contact');
+    body=ft('ที่อยู่','con_addr',d.addr)
+      +ft('โทรศัพท์/เวลา','con_phone',d.phone)
+      +ft('ข้อความแผนที่','con_mapAddr',d.mapAddr)
+      +f('URL Google Maps','con_mapUrl','text',d.mapUrl)
+      +frow(f('URL Facebook','con_fb','text',d.fb),f('URL Line','con_line','text',d.line));
+  }
+  else if(type==='news'){
+    title='📰 จัดการข่าวประชาสัมพันธ์';
+    var news=get('news');
+    body='<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">'
+      +news.map(function(n,i){
+        return '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:#f9f5f0;border-radius:10px;">'
+          +'<span style="font-family:Kanit,sans-serif;font-size:13px;">'+n.emoji+' '+n.title+'</span>'
+          +'<div style="display:flex;gap:5px;">'
+          +'<button class="esm e" onclick="editNewsItem('+i+')">✏️</button>'
+          +'<button class="esm d" onclick="delNews('+i+');buildEditForm(\'news\')">🗑️</button>'
+          +'</div></div>';
+      }).join('')
+      +'</div><button class="btn-p" onclick="editNewsItem(-1)" style="width:100%;justify-content:center;">+ เพิ่มข่าวใหม่</button>';
+    document.getElementById('epSaveBtn').style.display='none';
+  }
+  else if(type==='news_item'){
+    var news2=get('news'); var ni=currentEditIndex;
+    var itm=ni>=0?news2[ni]:{cat:'',title:'',content:'',date:'',emoji:'📰',color:'c1'};
+    title=(ni>=0?'✏️ แก้ไขข่าว':'➕ เพิ่มข่าวใหม่');
+    body=frow(f('หมวดหมู่','ni_cat','text',itm.cat),f('วันที่','ni_date','text',itm.date))
+      +f('หัวข้อข่าว','ni_title','text',itm.title)
+      +ft('เนื้อหา','ni_content',itm.content)
+      +frow(f('emoji','ni_emoji','text',itm.emoji),fs('สีพื้นหลัง','ni_color',['c1','c2','c3','c4','c5'],itm.color));
+  }
+  else if(type==='doc_item'){
+    var docs2=get('docs'); var ditem=docs2[currentEditIndex];
+    title='✏️ แก้ไขเอกสาร – '+ditem.title;
+    body=frow(f('ไอคอน emoji','di_icon','text',ditem.icon),f('ชื่อฝ่าย','di_title','text',ditem.title))
+      +ft('คำอธิบาย','di_desc',ditem.desc)
+      +f('URL Google Drive','di_url','text',ditem.url);
+  }
+  else if(type==='docs'){
+    title='📁 แก้ไขลิงก์ Google Drive'; var docs3=get('docs');
+    body=docs3.map(function(d,i){
+      return '<div style="padding:12px;background:#f9f5f0;border-radius:10px;">'
+        +'<div style="font-family:Kanit,sans-serif;font-size:13px;margin-bottom:8px;">'+d.icon+' '+d.title+'</div>'
+        +f('URL Google Drive','doc_url_'+i,'text',d.url)+'</div>';
+    }).join('');
+  }
+  else if(type==='about'){
+    title='🏫 แก้ไขเกี่ยวกับโรงเรียน'; var ab=get('about');
+    body=ab.map(function(c,i){
+      return '<div style="padding:12px;background:#f9f5f0;border-radius:10px;">'
+        +'<div style="font-family:Kanit,sans-serif;font-size:13px;color:var(--olive);margin-bottom:6px;">'+c.icon+' '+c.title+'</div>'
+        +ft('เนื้อหา','ab_text_'+i,c.text)+'</div>';
+    }).join('');
+  }
+  else if(type==='menu'){
+    title='🗂️ แก้ไขเมนูหลัก'; var menu=get('menu');
+    body=menu.map(function(m,i){
+      return '<div style="padding:10px;background:#f9f5f0;border-radius:10px;">'
+        +frow(f('ไอคอน','mu_icon_'+i,'text',m.icon),f('ชื่อ','mu_label_'+i,'text',m.label))
+        +f('ลิงก์','mu_href_'+i,'text',m.href)+'</div>';
+    }).join('');
+  }
+  else if(type==='gallery'){
+    title='🖼 แก้ไขภาพกิจกรรม'; var gal=get('gallery');
+    body=gal.map(function(g,i){
+      return '<div style="padding:10px;background:#f9f5f0;border-radius:10px;">'
+        +frow(f('emoji','gal_emoji_'+i,'text',g.emoji),f('ชื่อภาพ','gal_label_'+i,'text',g.label))
+        +f('URL Google Drive','gal_url_'+i,'text',g.url)+'</div>';
+    }).join('');
+  }
+
+  document.getElementById('epTitle').textContent=title;
+  document.getElementById('epBody').innerHTML=body;
+}
+
+function doSave(){
+  var type=currentEditType;
+  if(type==='school'){sv('school',{name:gv('school_name'),nameEn:gv('school_nameEn'),motto:gv('school_motto'),badge:gv('school_badge'),year:gv('school_year')});renderSchool();}
+  else if(type==='stats'){sv('stats',{students:+gv('stats_students'),teachers:+gv('stats_teachers')});counted=false;renderStats();}
+  else if(type==='director'){sv('director',{name:gv('dir_name'),pos:gv('dir_pos'),quote:gv('dir_quote'),emoji:gv('dir_emoji'),photo:gv('dir_photo')});renderDirector();}
+  else if(type==='contact'){sv('contact',{addr:gv('con_addr'),phone:gv('con_phone'),mapAddr:gv('con_mapAddr'),mapUrl:gv('con_mapUrl'),fb:gv('con_fb'),line:gv('con_line')});renderContact();}
+  else if(type==='news_item'){
+    var news=get('news'); var ni=currentEditIndex;
+    var item={id:ni>=0?news[ni].id:Date.now(),cat:gv('ni_cat'),title:gv('ni_title'),content:gv('ni_content'),date:gv('ni_date'),emoji:gv('ni_emoji'),color:gv('ni_color')};
+    if(!item.title){alert('กรุณาใส่หัวข้อข่าว');return;}
+    if(ni>=0)news[ni]=item; else news.unshift(item);
+    sv('news',news);renderNews();
+  }
+  else if(type==='doc_item'){
+    var docs=get('docs');
+    docs[currentEditIndex]=Object.assign(docs[currentEditIndex],{icon:gv('di_icon'),title:gv('di_title'),desc:gv('di_desc'),url:gv('di_url')});
+    sv('docs',docs);renderDocs();
+  }
+  else if(type==='docs'){
+    var docs2=get('docs');docs2.forEach(function(d,i){d.url=gv('doc_url_'+i);});sv('docs',docs2);renderDocs();
+  }
+  else if(type==='about'){
+    var ab=get('about');ab.forEach(function(c,i){c.text=gv('ab_text_'+i);});sv('about',ab);renderAbout();
+  }
+  else if(type==='menu'){
+    var menu=get('menu');menu.forEach(function(m,i){m.icon=gv('mu_icon_'+i);m.label=gv('mu_label_'+i);m.href=gv('mu_href_'+i);});sv('menu',menu);renderMenu();
+  }
+  else if(type==='gallery'){
+    var gal=get('gallery');gal.forEach(function(g,i){g.emoji=gv('gal_emoji_'+i);g.label=gv('gal_label_'+i);g.url=gv('gal_url_'+i);});sv('gallery',gal);renderGallery();
+  }
+  else if(type==='staff_item'){
+    var all=get('staff'); var id=currentEditIndex;
+    var sitem={id:id||Date.now(),name:gv('st_name'),pos:gv('st_pos'),cls:gv('st_cls'),emoji:gv('st_emoji'),photo:gv('st_photo'),idcard:gv('st_idcard'),phone:gv('st_phone')};
+    if(!sitem.name){alert('กรุณาใส่ชื่อ');return;}
+    if(id){var idx2=all.findIndex(function(x){return x.id===id;});if(idx2>=0)all[idx2]=sitem;else all.push(sitem);}
+    else all.push(sitem);
+    sv('staff',all);showToast('บันทึกสำเร็จ ✓');closeEdit();openStaff();renderStaffCount();return;
+  }
+  showToast('บันทึกสำเร็จ ✓');
+  closeEdit();
+}
+
+function editNewsItem(i){currentEditIndex=i;currentEditType='news_item';buildEditForm('news_item');document.getElementById('editPanel').classList.add('open');}
+function delNews(i){if(!confirm('ลบข่าวนี้?'))return;var news=get('news');news.splice(i,1);sv('news',news);renderNews();}
+function editDocItem(i){currentEditIndex=i;currentEditType='doc_item';buildEditForm('doc_item');document.getElementById('editPanel').classList.add('open');}
+
+// ============================================================
+// SEARCH
+// ============================================================
+function openSearch(){document.getElementById('searchBox').classList.add('open');document.getElementById('srInput').focus();}
+function closeSearch(){document.getElementById('searchBox').classList.remove('open');}
+function doSearch(q){
+  var r=document.getElementById('searchResults');
+  if(!q.trim()){r.innerHTML='';return;}
+  var pool=[{t:'ข่าวสาร',n:'ข่าวประชาสัมพันธ์',h:'#news'},{t:'บุคลากร',n:'ข้อมูลบุคลากร',h:'#staff-sec'},{t:'เอกสาร',n:'เอกสาร 4 ฝ่าย',h:'#docs'},{t:'ภาพ',n:'ภาพกิจกรรม',h:'#gallery'},{t:'ติดต่อ',n:'ติดต่อโรงเรียน',h:'#contact'}];
+  get('news').forEach(function(n){pool.push({t:'ข่าว',n:n.title,h:'#news'});});
+  get('staff').forEach(function(s){pool.push({t:'บุคลากร',n:s.name,h:'#staff-sec'});});
+  var found=pool.filter(function(p){return p.n.includes(q)||p.t.includes(q);}).slice(0,6);
+  if(!found.length){r.innerHTML='<div class="sr-item" style="cursor:default;"><div class="sr-title" style="color:rgba(255,255,255,.4);">ไม่พบผลการค้นหา</div></div>';return;}
+  r.innerHTML=found.map(function(p){return '<div class="sr-item" onclick="location.href=\''+p.h+'\';closeSearch();"><div class="sr-cat">'+p.t+'</div><div class="sr-title">'+p.n+'</div></div>';}).join('');
+}
+
+// ============================================================
+// NAV / SCROLL
+// ============================================================
+window.addEventListener('scroll',function(){
+  document.getElementById('nav').classList.toggle('sc',window.scrollY>56);
+  document.getElementById('bt').classList.toggle('on',window.scrollY>400);
+});
+function toggleMob(){document.getElementById('mobMenu').classList.toggle('on');}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeSearch();closeEdit();closeStaff();}});
+
+// ============================================================
+// COUNTER
+// ============================================================
+var counted=false;
+function runCounters(){
+  if(counted)return;counted=true;
+  document.querySelectorAll('[data-target]').forEach(function(el){
+    var t=+el.dataset.target,c=0,s=Math.ceil(t/40);
+    var iv=setInterval(function(){c=Math.min(c+s,t);el.textContent=c;if(c>=t)clearInterval(iv);},40);
+  });
+}
+
+// ============================================================
+// OBSERVER
+// ============================================================
+function observeAnims(){document.querySelectorAll('.anim:not(.v)').forEach(function(el){io.observe(el);});}
+var io=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting)e.target.classList.add('v');});},{threshold:0.12});
+var statsEl=document.querySelector('.stats');
+if(statsEl){new IntersectionObserver(function(e){if(e[0].isIntersecting)runCounters();},{threshold:0.3}).observe(statsEl);}
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2200);}
+
+// ============================================================
+// LOADER
+// ============================================================
+window.addEventListener('load',function(){setTimeout(function(){document.getElementById('loader').classList.add('hide');},1700);});
+
+// ============================================================
+// INIT
+// ============================================================
+renderAll();
+observeAnims();
+</script>
+</body>
+</html>
